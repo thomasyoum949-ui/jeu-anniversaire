@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Jeu d'anniversaire 🎂</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="app">
+
+    <!-- Accueil -->
+    <div id="page0" class="page active">
+        <h1>🎂 Jeu de piste 🎂</h1>
+        <p>Entre dans ton histoire… 👀</p>
+        <button onclick="gotoPage(1)">Commencer</button>
+    </div>
+
+    <!-- Choix 1 -->
+    <div id="page1" class="page">
+        <h2>Choix 1</h2>
+        <p>Choisis un nombre entre 1 et 2</p>
+        <input type="text" id="reponse1" placeholder="Ta réponse">
+        <button onclick="choix1()">Valider</button>
+        <p id="message1"></p>
+    </div>
+
+    <!-- Choix 2 -->
+    <div id="page2" class="page">
+        <h2>Choix 2</h2>
+        <p id="message2"></p>
+        <button onclick="gotoPage(3)">Découvrir la suite ➡️</button>
+    </div>
+
+    <!-- Choix final -->
+    <div id="page3" class="page">
+
+        <div id="cinema">
+            <p id="loading">Chargement du moment...</p>
+        </div>
+
+        <div id="contenu" style="display:none;">
+            <h2>🎬 Choix final 🎬</h2>
+            <p id="message3"></p>
+        </div>
+    </div>
+
+</div>
+
+<!-- Confettis -->
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+<script>
+let choix = null;
+
+// Navigation
+function gotoPage(num) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('page'+num).classList.add('active');
+
+    // Choix 2 message
+    if(num === 2){
+        const msg2 = document.getElementById('message2');
+        if(choix==="1"){
+            msg2.innerHTML=" Spéciale parce que tu illumines nos vies par ton rire, ton humour, ta folie 🤣";
+            confettis(1);
+        }
+        if(choix==="2"){
+            msg2.innerHTML="⭐ Si le 27 mars n’existait pas, peut-être qu’on ne se connaîtrait pas ⭐";
+        }
+    }
+
+    if(num === 3) lancerFinal();
+}
+
+// Choix 1
+function choix1(){
+    const val = document.getElementById('reponse1').value.trim();
+    const msg = document.getElementById('message1');
+
+    if(val === "1"){
+        choix = "1";
+        msg.innerHTML = "💖 Tu es une personne spéciale 💖";
+        confettis(2);
+    }
+    else if(val === "2"){
+        choix = "2";
+        msg.innerHTML = "⭐ Aujourd’hui est le jour d’une star ⭐";
+    }
+    else{
+        msg.innerHTML = "❌ Mauvaise réponse";
+        return;
+    }
+
+    setTimeout(()=>gotoPage(2),1000);
+}
+
+// Final cinéma
+function lancerFinal(){
+
+    const texte = (choix==="1") ?
+`❤️ Aujourd’hui c’est ton jour ❤️
+Je te souhaite un joyeux anniversaire Blandine 🎂
+Je n’ai rien à te dire, ne change surtout pas.
+Je te souhaite le bonheur, la santé, la prospérité.
+
+Que nos liens ne se brisent jamais.
+Je ne regrette pas de t’avoir connue.
+
+Tu es belle, charmante, hyper drôle, tu as tout pour toi.
+Franchement l’année dernière tu as été l’une de mes best rencontres, si ce n’est la meilleure. 
+
+Profite de ton jour🎉, soit la femme que tu as envie d'être 🥰, et surtout n'oublie pas ma part de gâteau🥲 
+
+Joyeux anniversaire encore une fois 🎉❤️`
+    :
+    "😏 Tu n’as pas encore découvert le bon chemin…";
+
+    const msg3 = document.getElementById('message3');
+    const contenu = document.getElementById('contenu');
+    const cinema = document.getElementById('cinema');
+
+    setTimeout(()=>{
+        document.getElementById("loading").innerText="Préparation du moment...";
+    },1500);
+
+    setTimeout(()=>{
+        cinema.style.opacity="0";
+        setTimeout(()=>{
+            cinema.style.display="none";
+            contenu.style.display="block";
+            ecrireTexte(texte, msg3, 35);
+        },1000);
+    },3000);
+}
+
+// Machine à écrire
+function ecrireTexte(txt, elem, speed){
+    let i=0;
+
+    function ecrire(){
+        if(i<txt.length){
+            elem.innerHTML += txt.charAt(i);
+            i++;
+            setTimeout(ecrire, speed);
+        }
+        else if(choix==="1"){
+            confettis(3);
+        }
+        else if(choix==="2"){
+            setTimeout(()=>gotoPage(1),5000);
+        }
+    }
+
+    ecrire();
+}
+
+// Confettis
+function confettis(mult){
+    var duration = 2000;
+    var end = Date.now() + duration;
+
+    (function frame(){
+        confetti({
+            particleCount: 10 * mult,
+            spread: 120,
+            origin: { y: 0.6 }
+        });
+
+        if(Date.now() < end){
+            requestAnimationFrame(frame);
+        }
+    })();
+}
+</script>
+
+</body>
+</html>
